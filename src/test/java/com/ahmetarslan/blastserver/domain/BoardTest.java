@@ -2,10 +2,13 @@ package com.ahmetarslan.blastserver.domain;
 
 import org.junit.jupiter.api.Test;
 
+import java.util.Arrays;
+
 import static org.junit.jupiter.api.Assertions.*;
 
 class BoardTest {
     private final Board board = Board.fromRows("RGB", "BBY");
+    private final TileGenerator tileGenerator = new TileGenerator(123);
 
     @Test
     void fromRowsShouldUseRowCountAsHeightAndRowLengthAsWidth() {
@@ -52,5 +55,34 @@ class BoardTest {
         IllegalArgumentException exception = assertThrows(IllegalArgumentException.class,
                 () -> board.tileAt(new Position(3, 0)));
         assertTrue(exception.getMessage().contains("x=3"));
+    }
+
+    @Test
+    void randomShouldProduceSameBoardForSameSeed() {
+        TileGenerator generator = new TileGenerator(123);
+        TileGenerator sameSeedGenerator = new TileGenerator(123);
+        Board firstBoard = Board.random(5, 3, generator);
+        Board secondBoard = Board.random(5, 3, sameSeedGenerator);
+
+        assertEquals(firstBoard, secondBoard);
+    }
+
+    @Test
+    void randomShouldHaveRequestedSize() {
+        Board randomBoard = Board.random(5, 3, tileGenerator);
+
+        assertEquals(5, randomBoard.width());
+        assertEquals(3, randomBoard.height());
+    }
+
+    @Test
+    void randomShouldRejectNonPositiveSize() {
+        IllegalArgumentException zeroWidth = assertThrows(IllegalArgumentException.class,
+                () -> Board.random(0, 3, tileGenerator));
+        assertTrue(zeroWidth.getMessage().contains("positive"));
+
+        IllegalArgumentException negativeHeight = assertThrows(IllegalArgumentException.class,
+                () -> Board.random(3, -1, tileGenerator));
+        assertTrue(negativeHeight.getMessage().contains("positive"));
     }
 }

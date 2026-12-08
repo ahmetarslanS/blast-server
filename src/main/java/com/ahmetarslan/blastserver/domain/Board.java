@@ -1,5 +1,8 @@
 package com.ahmetarslan.blastserver.domain;
 
+import java.util.Arrays;
+import java.util.Objects;
+
 public class Board {
     private final Tile[][] tiles;
 
@@ -21,7 +24,34 @@ public class Board {
     }
 
     public static Board random(int width, int height, TileGenerator tileGenerator) {
-        throw new UnsupportedOperationException();
+        if (width <= 0 || height <= 0) {
+            throw new IllegalArgumentException("Board size must be positive, got " + width + "x" + height);
+        }
+        Tile[][] grid = new Tile[height][];
+        for (int y = 0; y < height; y++) {
+            Tile[] row = new Tile[width];
+            for (int x = 0; x < width; x++) {
+                row[x] = tileGenerator.nextTile();
+            }
+            grid[y] = row;
+        }
+        return new Board(grid);
+    }
+
+    @Override
+    public boolean equals(Object o) {
+        if (this == o) {
+            return true;
+        }
+        if (!(o instanceof Board other)) {
+            return false;
+        }
+        return Arrays.deepEquals(this.tiles, other.tiles);
+    }
+
+    @Override
+    public int hashCode() {
+        return Arrays.deepHashCode(tiles);
     }
 
     public int width() {
