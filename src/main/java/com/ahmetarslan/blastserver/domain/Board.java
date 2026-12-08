@@ -1,7 +1,11 @@
 package com.ahmetarslan.blastserver.domain;
 
+import java.util.ArrayDeque;
 import java.util.Arrays;
-import java.util.Objects;
+import java.util.LinkedHashSet;
+import java.util.List;
+import java.util.Queue;
+import java.util.Set;
 
 public class Board {
     private final Tile[][] tiles;
@@ -38,22 +42,6 @@ public class Board {
         return new Board(grid);
     }
 
-    @Override
-    public boolean equals(Object o) {
-        if (this == o) {
-            return true;
-        }
-        if (!(o instanceof Board other)) {
-            return false;
-        }
-        return Arrays.deepEquals(this.tiles, other.tiles);
-    }
-
-    @Override
-    public int hashCode() {
-        return Arrays.deepHashCode(tiles);
-    }
-
     public int width() {
         return tiles[0].length;
     }
@@ -73,6 +61,43 @@ public class Board {
         int x = position.x();
         int y = position.y();
         return x >= 0 && x < width() && y >= 0 && y < height();
+    }
+
+    Set<Position> findGroup(Position start) {
+        if (!(tileAt(start) instanceof RegularTile(TileColor startColor))) {
+            throw new IllegalArgumentException("Start tile must be regular tile");
+        }
+        Queue<Position> queue = new ArrayDeque<>();
+        queue.add(start);
+        Set<Position> visited = new LinkedHashSet<>();
+        visited.add(start);
+        while (!queue.isEmpty()) {
+            Position current = queue.poll();
+            List<Position> neighbors = current.neighbors();
+            for (Position neighbor : neighbors) {
+                if (contains(neighbor) && tileAt(neighbor) instanceof RegularTile(TileColor color)
+                        && color == startColor && visited.add(neighbor)) {
+                    queue.add(neighbor);
+                }
+            }
+        }
+        return visited;
+    }
+
+    @Override
+    public boolean equals(Object o) {
+        if (this == o) {
+            return true;
+        }
+        if (!(o instanceof Board other)) {
+            return false;
+        }
+        return Arrays.deepEquals(this.tiles, other.tiles);
+    }
+
+    @Override
+    public int hashCode() {
+        return Arrays.deepHashCode(tiles);
     }
 
     private static void validate(Tile[][] tiles) {

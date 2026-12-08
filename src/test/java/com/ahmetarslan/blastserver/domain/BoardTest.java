@@ -2,13 +2,14 @@ package com.ahmetarslan.blastserver.domain;
 
 import org.junit.jupiter.api.Test;
 
-import java.util.Arrays;
+import java.util.Set;
 
 import static org.junit.jupiter.api.Assertions.*;
 
 class BoardTest {
     private final Board board = Board.fromRows("RGB", "BBY");
     private final TileGenerator tileGenerator = new TileGenerator(123);
+    private final Board groupBoard = Board.fromRows("RRB", "RBB", "GGB");
 
     @Test
     void fromRowsShouldUseRowCountAsHeightAndRowLengthAsWidth() {
@@ -84,5 +85,44 @@ class BoardTest {
         IllegalArgumentException negativeHeight = assertThrows(IllegalArgumentException.class,
                 () -> Board.random(3, -1, tileGenerator));
         assertTrue(negativeHeight.getMessage().contains("positive"));
+    }
+
+    @Test
+    void findGroupShouldReturnAllConnectedTilesOfSameColor() {
+        assertEquals(Set.of(new Position(2, 0), new Position(2, 1), new Position(2, 2),
+                new Position(1, 1)), groupBoard.findGroup(new Position(2, 0)));
+    }
+
+    @Test
+    void findGroupShouldStopAtDifferentColors() {
+        assertEquals(Set.of(new Position(0, 0), new Position(1, 0), new Position(0, 1)),
+                groupBoard.findGroup(new Position(0, 0)));
+    }
+
+    @Test
+    void findGroupShouldReturnOnlyStartWhenIsolated() {
+        assertEquals(Set.of(new Position(0, 0)), Board.fromRows("RB").findGroup(new Position(0, 0)));
+    }
+
+    @Test
+    void findGroupShouldNotConnectDiagonally() {
+        assertEquals(Set.of(new Position(0, 0)), Board.fromRows("RB", "BR").findGroup(new Position(0, 0)));
+    }
+
+    @Test
+    void findGroupShouldCoverWholeBoardWhenAllSameColor() {
+        Board allRed = Board.fromRows("RRR", "RRR");
+        int tileCount = allRed.width() * allRed.height();
+
+        for (int y = 0; y < allRed.height(); y++) {
+            for (int x = 0; x < allRed.width(); x++) {
+                assertEquals(tileCount, allRed.findGroup(new Position(x, y)).size());
+            }
+        }
+    }
+
+    @Test
+    void findGroupShouldStartWithTappedPosition() {
+        assertEquals(new Position(2, 0), groupBoard.findGroup(new Position(2, 0)).iterator().next());
     }
 }
