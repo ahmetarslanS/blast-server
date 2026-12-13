@@ -56,4 +56,10 @@ public class Game {
     public int movesLeft() {
         return movesLeft;
     }
+
+    public static Game start(int width, int height, int moveLimit, long seed) {
+        TileGenerator tileGenerator = new TileGenerator(seed);
+        Board board = Board.random(width, height, tileGenerator);
+        return new Game(board, tileGenerator, moveLimit);
+    }
 }
