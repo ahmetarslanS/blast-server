@@ -84,6 +84,52 @@ public class Board {
         return visited;
     }
 
+    Board clearAndRefill(Set<Position> cleared, TileGenerator generator) {
+        for (Position position : cleared) {
+            if (!contains(position)) {
+                throw new IllegalArgumentException(position + " is outside " + width() + "x" + height() + " board");
+            }
+        }
+        Tile[][] grid = copy(tiles);
+        clear(grid, cleared);
+        for (int x = 0; x < grid[0].length; x++) {
+            applyGravity(grid, x);
+        }
+        refill(grid, generator);
+        return new Board(grid);
+    }
+
+    private static void clear(Tile[][] grid, Set<Position> cleared) {
+        for (Position position : cleared) {
+            grid[position.y()][position.x()] = null;
+        }
+    }
+
+    private static void applyGravity(Tile[][] grid, int x) {
+        int height = grid.length;
+        int write = height - 1;
+
+        for (int read = height - 1; read >= 0; read--) {
+            if (grid[read][x] != null) {
+                grid[write][x] = grid[read][x];
+                if (read != write) {
+                    grid[read][x] = null;
+                }
+                write--;
+            }
+        }
+    }
+
+    private static void refill(Tile[][] grid, TileGenerator generator) {
+        for (int y = grid.length - 1; y >= 0; y--) {
+            for (int x = 0; x < grid[y].length; x++) {
+                if (grid[y][x] == null) {
+                    grid[y][x] = generator.nextTile();
+                }
+            }
+        }
+    }
+
     @Override
     public boolean equals(Object o) {
         if (this == o) {
@@ -98,6 +144,20 @@ public class Board {
     @Override
     public int hashCode() {
         return Arrays.deepHashCode(tiles);
+    }
+
+    @Override
+    public String toString() {
+        StringBuilder stringBuilder = new StringBuilder();
+        for (int y = 0; y < height(); y++) {
+            if (y != 0) {
+                stringBuilder.append("/");
+            }
+            for (int x = 0; x < width(); x++) {
+                stringBuilder.append(toSymbol(tileAt(new Position(x, y))));
+            }
+        }
+        return stringBuilder.toString();
     }
 
     private static void validate(Tile[][] tiles) {
@@ -140,6 +200,19 @@ public class Board {
             case 'B' -> new RegularTile(TileColor.BLUE);
             case 'Y' -> new RegularTile(TileColor.YELLOW);
             default -> throw new IllegalArgumentException("Invalid tile symbol: '" + c + "'");
+        };
+    }
+
+    private static char toSymbol(Tile tile) {
+        return switch (tile) {
+            case RegularTile(TileColor color) -> switch (color) {
+                case RED -> 'R';
+                case GREEN -> 'G';
+                case BLUE -> 'B';
+                case YELLOW -> 'Y';
+            };
+            case Rocket rocket -> rocket.orientation() == Orientation.HORIZONTAL ? '-' : '|';
+            case Bomb bomb -> '*';
         };
     }
 }
