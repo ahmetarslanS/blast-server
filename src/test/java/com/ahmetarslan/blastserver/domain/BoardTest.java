@@ -2,6 +2,7 @@ package com.ahmetarslan.blastserver.domain;
 
 import org.junit.jupiter.api.Test;
 
+import java.util.List;
 import java.util.Set;
 
 import static org.junit.jupiter.api.Assertions.*;
@@ -191,5 +192,10 @@ class BoardTest {
         IllegalArgumentException exception = assertThrows(IllegalArgumentException.class,
                 () -> sampleBoard.clearAndRefill(Set.of(new Position(3, 0)), tileGenerator));
         assertTrue(exception.getMessage().contains("x=3"));
+    }
+
+    @Test
+    void rowsShouldReturnCorrectFormat() {
+        assertEquals(List.of("RGB", "RRB"), (Board.fromRows("RGB", "RRB").rows()));
     }
 }
